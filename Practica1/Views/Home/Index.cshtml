@@ -1,149 +1,44 @@
-﻿@{
+﻿@model Practica1.Models.Aguinaldo
+@{
     ViewData["Title"] = "Home Page";
+    System.Globalization.CultureInfo cr = new("es-CR"); // Darle formato a la fecha pero con el código de cultura es-CR
+    string Money(decimal v) => string.Format(cr, "{0:C0}", v); // Funcion local para formatear cualquier valor decimal en moneda CR
 }
 
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cálculo de Aguinaldo</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #e9eƯ5;
-            margin: 0;
-            padding: 40px;
-            color: #2c3e50;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
-
-        .container {
-            max-width: 700px;
-            width: 100%;
-            background: #ƯƯƯ;
-            padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-            text-align: center;
-        }
-
-        h1 {
-            color: #007bƯ;
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            font-weight: 600;
-        }
-
-        p {
-            font-size: 1.1em;
-            color: #555;
-            margin-top: 0;
-        }
-
-        .info-card {
-            background-color: #f8f9fa;
-            border: 1px solid #ced4da;
-            border-radius: 8px;
-            padding: 25px;
-            margin-top: 30px;
-            text-align: left;
-        }
-
-        .info-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px solid #e9ecef;
-        }
-
-            .info-item:last-child {
-                border-bottom: none;
-            }
-
-        .label {
-            font-weight: 600;
-            color: #34495e;
-            font-size: 1.05em;
-        }
-
-        .value {
-            font-weight: 500;
-            color: #2c3e50;
-        }
-
-        .result-box {
-            margin-top: 30px;
-            padding: 25px;
-            background-color: #d4edda;
-            border-radius: 8px;
-            border: 1px solid #c3e6cb;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .result-label {
-            font-size: 1.2em;
-            font-weight: 600;
-            color: #155724;
-            margin-bottom: 10px;
-        }
-
-        .result-amount {
-            font-size: 3em;
-            font-weight: 700;
-            color: #28a745;
-            letter-spacing: 1px;
-        }
-
-        .date-info {
-            margin-top: 25px;
-            font-style: italic;
-            color: #6c757d;
-            font-size: 0.9em;
-        }
-
-        .highlight {
-            font-weight: bold;
-            color: #007bƯ;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h1>Reporte de Aguinaldo</h1>
-        <p>Detalle del cálculo para el empleado: <span class="highlight">Juan García</span></p>
-        <div class="info-card">
-            <div class="info-item">
-                <span class="label">Fecha de Inicio Laboral:</span>
-                <span class="value">15 de julio de 2025</span>
-            </div>
-            <div class="info-item">
-                <span class="label">Salario Mensual:</span>
-                <span class="value">₡1,500,000</span>
-            </div>
-            <div class="info-item">
-                <span class="label">Salarios Devengados:</span>
-                <span class="value">₡6,750,000</span>
-            </div>
-            <div class="info-item">
-                <span class="label">Cálculo del Aguinaldo:</span>
-                <span class="value">₡6,750,000 / 12</span>
-            </div>
+<div class="aguinaldo-container">
+    <h1>Reporte de Aguinaldo</h1>
+    <p>
+        Detalle del cálculo para el empleado:
+        <span class="highlight">@Model.Empleado.Name</span>
+    </p>
+    <div class="info-card">
+        <div class="info-item">
+            <span class="label">Fecha de Inicio Laboral:</span>
+            <span class="value">@Model.Empleado.FechaInicioLaboral.ToString("dd 'de' MMMM 'de' yyyy", cr)</span>
         </div>
-        <div class="result-box">
-            <span class="result-label">Monto de Aguinaldo a Pagar</span>
-            <span class="result-amount">₡562,500</span>
+        <div class="info-item">
+            <span class="label">Salario Mensual:</span>
+            <span class="value">@Money(Model.Empleado.SalarioMensual)</span>
         </div>
-        <p class="date-info">
-            El aguinaldo corresponde al período del 15 de julio al 30 de noviembre de 2025 y se debe
-            pagar el 1 de diciembre de 2025.
-        </p>
+        <div class="info-item">
+            <span class="label">Salarios Devengados:</span>
+            <span class="value">@Money(Model.SalariosDevengados)</span>
+        </div>
+        <div class="info-item">
+            <span class="label">Cálculo del Aguinaldo:</span>
+            <span class="value">@Money(Model.SalariosDevengados) / 12</span>
+        </div>
     </div>
-</body>
-</html>
+
+    <div class="result-box">
+        <span class="result-label">Monto de Aguinaldo a Pagar</span>
+        <span class="result-amount">@Money(Model.MontoAguinaldo)</span>
+    </div>
+
+    <p class="date-info">
+        El aguinaldo corresponde al período del
+        @Model.PeriodoInicio.ToString("dd 'de' MMMM 'de' yyyy", cr) al
+        @Model.PeriodoFin.ToString("dd 'de' MMMM 'de' yyyy", cr)
+        y se debe pagar el @Model.FechaPago.ToString("dd 'de' MMMM 'de' yyyy", cr).
+    </p>
+</div>
